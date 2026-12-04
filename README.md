@@ -1,70 +1,56 @@
 # Herecraft
 
-A `Minecraft` inspired voxel sandbox built from scratch in Java using Vulkan through LWJGL.
+A Minecraft-inspired voxel sandbox built from scratch in **Java**, using **Vulkan** through **LWJGL**.
 
-Herecraft is a learning-focused rendering project that explores how a block-based world can be created without using an existing game engine. It includes Vulkan rendering, chunk-based terrain, textured blocks, first-person movement, collision, raycasting, and block interaction.
+Herecraft is a learning-focused rendering project that explores how a block-based world can be built without relying on an existing game engine. Current systems include Vulkan rendering, chunk-based terrain, textured blocks, first-person movement, collision, raycasting, and block interaction.
 
-> This project is independent and is not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft.
+> Herecraft is an independent project and is not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft.
 
-## Build 1
+## Current Features
 
-- Additions
-    - Blocks
-        - Air
-        - Grass Block
-        - Stone
-    - World generation
-        - Chunk system (`16 x 16 x 16` blocks per chunk)
-        - Face culling between adjacent solid blocks
-        - Block-selection outline
-        - Automatic chunk loading around the player
-    - General
-        - GPU texture-array rendering with nearest-neighbour filtering
-        - First-person mouse look
-        - Raycasting for block selection
-        - Left-click block breaking
-        - Right-click block placing
+- Vulkan-based rendering through LWJGL
+- Chunk-based world system (16 × 16 × 16 blocks per chunk)
+- Procedural terrain with hills
+- Block types including air, grass, stone, cobblestone, dirt, oak planks, and oak sapling
+- Face culling between adjacent solid blocks
+- Automatic chunk loading around the player
+- GPU texture-array rendering with nearest-neighbour filtering
+- First-person mouse look and movement
+- Raycast-based block selection
+- Block breaking and placement
+- Block particle entities
+- Block-selection outline
+- Main menu and world selection interface
+- Debug screen with version, frame-rate, and chunk-update information
+- World saving
 
-## Build 2
+## Development History
 
-- Additions
-    - Blocks
-        - Cobblestone
-        - Dirt
-        - Oak Planks
-    - General
-        - Added the grass block side overlay and colormap.
-        - Created the GUI for Main Menu and World Selection Menu.
-- Changes
-    - World generation
-        - Bumps now appear, making hills.
+### Build 1
+- Added air, grass, and stone blocks.
+- Introduced world generation and the chunk system.
+- Added face culling, chunk loading, texture-array rendering, and block selection.
+- Implemented first-person mouse look, raycasting, block breaking, and block placement.
 
-## Build 3
+### Build 2
+- Added cobblestone, dirt, and oak planks.
+- Added grass side overlays and a colormap.
+- Introduced the main menu and world selection menu.
+- Updated terrain generation to include hills.
 
-- Additions
-  - General
-    - Added block particle entities.
+### Build 3
+- Added block particle entities.
 
-## rd-161348
+### rd-161348
+- Added the oak sapling.
+- Fixed raycast-based block selection.
 
-- Additions
-  - Blocks
-    - Oak Sapling
-- Bugs Fix
-  - General
-    - Raycast block selection fix.
+### 0.0.2a
+- Added a debug screen with version, frame-rate, and chunk-update information.
+- Introduced the font system.
+- Updated particle textures.
+- Added world saving.
 
-## 0.0.2a
+## Project Focus
 
-- Additions
-  - General
-    - Debug Screen
-      - Added version number.
-      - Added frame rate and chunk update counter.
-    - Font
-      - Added font system.
-- Changes
-    - General
-      - Particle entities texture update.
-    - World generation
-      - Now World saves.
+Herecraft is an ongoing exploration of graphics programming, rendering architecture, world generation, and core sandbox-game systems.
