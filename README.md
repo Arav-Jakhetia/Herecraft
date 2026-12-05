@@ -21,6 +21,8 @@ Herecraft is a learning-focused rendering project that explores how a block-base
 - Block particle entities
 - Block-selection outline
 - Main menu and world selection interface
+- World details and a loading screen when entering a world
+- Caves generated underneath the ground
 - Debug screen with version, frame-rate, and chunk-update information
 - World saving
 
@@ -51,6 +53,10 @@ Herecraft is a learning-focused rendering project that explores how a block-base
 - Updated particle textures.
 - Added world saving.
 
-## Project Focus
+### 0.0.3a
+- Updated world selection with world details and a dirt-texture background.
+- Added a loading screen when entering a world.
+- Added caves underneath the ground.
 
+## Project Focus
 Herecraft is an ongoing exploration of graphics programming, rendering architecture, world generation, and core sandbox-game systems.

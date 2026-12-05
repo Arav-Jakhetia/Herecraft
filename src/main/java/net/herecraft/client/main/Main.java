@@ -1,17 +1,16 @@
 package net.herecraft.client.main;
 
-import net.herecraft.world.level.block.Block;
 import net.herecraft.client.input.Keyboard;
 import net.herecraft.client.input.Mouse;
 import net.herecraft.client.player.Player;
 import net.herecraft.client.render.Camera;
 import net.herecraft.client.render.RenderContext;
 import net.herecraft.client.ui.MainMenu;
-import net.herecraft.client.ui.WorldSelectMenu;
 import net.herecraft.client.world.BlockHit;
+import net.herecraft.client.world.Block;
+import net.herecraft.client.world.Blocks;
 import net.herecraft.client.world.Raycast;
 import net.herecraft.client.world.World;
-import net.herecraft.world.level.block.Blocks;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFWErrorCallback;
@@ -39,18 +38,47 @@ public class Main {
     private static int fps;
     private static int frames;
     private static double fpsTimer;
-    private static final String GAME_VERSION = "0.0.2a";
+    public static final String GAME_VERSION = "0.0.2a";
+    private boolean loadingScreenVisible = true;
+    private int loadingFrames;
     private final java.io.File worldFolder;
 
     public static void main(String args[]) {
-        if(!MainMenu.show()) {
-            return;
-        }
-
-        java.io.File worldFolder = WorldSelectMenu.show();
+        prepareWindow();
+        java.io.File worldFolder = MainMenu.show();
         if(worldFolder != null) {
             new Main(worldFolder).run();
+        } else {
+            closePreparedWindow();
         }
+    }
+
+    private static void prepareWindow() {
+        GLFWErrorCallback.createPrint(System.err).set();
+        if(!glfwInit()) {
+            throw new RuntimeException("Unable to Initialize GLFW");
+        }
+
+        long monitor = glfwGetPrimaryMonitor();
+        GLFWVidMode vidMode = glfwGetVideoMode(monitor);
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+        glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+
+        window = glfwCreateWindow(vidMode.width(), vidMode.height(), "Herecraft", 0, 0);
+        if(window == 0) {
+            throw new RuntimeException("Unable to create Window");
+        }
+        glfwSetWindowPos(window, 0, 0);
+        glfwShowWindow(window);
+    }
+
+    private static void closePreparedWindow() {
+        if(window != 0) {
+            glfwDestroyWindow(window);
+            window = 0;
+        }
+        glfwSetErrorCallback(null).free();
+        glfwTerminate();
     }
 
     public Main(java.io.File worldFolder) {
@@ -64,26 +92,14 @@ public class Main {
     }
 
     public void init() {
-        GLFWErrorCallback.createPrint(System.err).set();
-        if(!glfwInit()) {
-            throw new RuntimeException("Unable to Initialize GLFW");
-        }
-
         long monitor = glfwGetPrimaryMonitor();
         GLFWVidMode vidMode = glfwGetVideoMode(monitor);
-
-        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-        glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
-
-        window = glfwCreateWindow(vidMode.width(), vidMode.height(), "Herecraft", 0, 0);
         if(window == 0) {
-            throw new RuntimeException("Unable to create Window");
+            throw new IllegalStateException("Game window was not prepared");
         }
 
         Keyboard.init(window);
         Mouse.init(window);
-
-        glfwShowWindow(window);
 
         renderContext = new RenderContext();
         renderContext.init(window, vidMode.width(), vidMode.height());
@@ -96,8 +112,6 @@ public class Main {
         camera = new Camera(8, spawnY, 24);
         renderContext.setWorld(world);
 
-        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
         aspectRatio = (float)vidMode.width() / (float)vidMode.height();
 
         player = new Player(camera, new Vector3f(8, spawnY, 24));
@@ -108,8 +122,10 @@ public class Main {
     public void loop() {
         while(!glfwWindowShouldClose(window)) {
             glfwPollEvents();
-            Mouse.update();
-            camera.setlookDir((float)(mouseX) * 0.1f, (float)(mouseY) * -0.1f);
+            if(!loadingScreenVisible) {
+                Mouse.update();
+                camera.setlookDir((float)(mouseX) * 0.1f, (float)(mouseY) * -0.1f);
+            }
 
             float currentTime = (float)glfwGetTime();
             float deltaTime = currentTime - lastTime;
@@ -119,9 +135,11 @@ public class Main {
                 deltaTime = 0.1f;
             }
 
-            Keyboard.update();
-            if(Keyboard.isDown(GLFW_KEY_F3)) {
-                debugVisible = !debugVisible;
+            if(!loadingScreenVisible) {
+                Keyboard.update();
+                if(Keyboard.isDown(GLFW_KEY_F3)) {
+                    debugVisible = !debugVisible;
+                }
             }
 
             frames++;
@@ -133,30 +151,32 @@ public class Main {
                 fpsTimer -= 1.0;
             }
 
-            if(Keyboard.isDown(GLFW_KEY_1)) {
+            if(!loadingScreenVisible && Keyboard.isDown(GLFW_KEY_1)) {
                 selectedBlock = Blocks.DIRT;
             }
-            if(Keyboard.isDown(GLFW_KEY_2)) {
+            if(!loadingScreenVisible && Keyboard.isDown(GLFW_KEY_2)) {
                 selectedBlock = Blocks.STONE;
             }
-            if(Keyboard.isDown(GLFW_KEY_3)) {
+            if(!loadingScreenVisible && Keyboard.isDown(GLFW_KEY_3)) {
                 selectedBlock = Blocks.COBBLESTONE;
             }
-            if(Keyboard.isDown(GLFW_KEY_4)) {
+            if(!loadingScreenVisible && Keyboard.isDown(GLFW_KEY_4)) {
                 selectedBlock = Blocks.OAK_PLANKS;
             }
-            if(Keyboard.isDown(GLFW_KEY_5)) {
+            if(!loadingScreenVisible && Keyboard.isDown(GLFW_KEY_5)) {
                 selectedBlock = Blocks.OAK_SAPLING;
             }
 
-            player.update(deltaTime, world);
+            if(!loadingScreenVisible) {
+                player.update(deltaTime, world);
+            }
 
             Vector3f position = camera.getPosition();
             world.update(position.x, position.z, deltaTime);
 
             BlockHit hit = Raycast.cast(world, position, camera.getForward(), 6.0f);
 
-            if(hit != null) {
+            if(!loadingScreenVisible && hit != null) {
                 if(Mouse.consumeLeftClick()) {
                     world.breakBlock(hit.x, hit.y, hit.z);
                 }
@@ -191,6 +211,14 @@ public class Main {
                     ? "HERECRAFT 0.0.2a\nFPS: " + fps + "\nCHUNK UPDATES: " + world.getChunkUpdateCount()
                     : "", mvpArray, highlightMvpArray, camera.getPosition(), cameraRight, cameraUp, cameraForward);
 
+            if(loadingScreenVisible && ++loadingFrames >= 3) {
+                MainMenu.hide();
+                glfwFocusWindow(window);
+                glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+                loadingScreenVisible = false;
+                lastTime = (float)glfwGetTime();
+            }
+
             java.io.File preview = new java.io.File(worldFolder, "icon.png");
             if(!preview.exists()) {
                 try {
@@ -209,6 +237,8 @@ public class Main {
             world.save();
         }
         glfwDestroyWindow(window);
+        window = 0;
         glfwSetErrorCallback(null).free();
+        glfwTerminate();
     }
 }

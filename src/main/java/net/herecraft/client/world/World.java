@@ -1,8 +1,6 @@
 package net.herecraft.client.world;
 
-import net.herecraft.world.level.block.Block;
 import net.herecraft.client.render.overlay.ChunkRenderer;
-import net.herecraft.world.level.block.Blocks;
 import org.joml.Vector3f;
 import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkPhysicalDevice;

@@ -1,6 +1,5 @@
 package net.herecraft.client.world;
 
-import net.herecraft.world.level.block.Block;
 import org.joml.Vector3f;
 
 public class BlockParticle {

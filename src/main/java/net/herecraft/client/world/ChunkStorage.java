@@ -1,14 +1,13 @@
 package net.herecraft.client.world;
 
-import net.herecraft.world.level.block.Block;
-import net.herecraft.world.level.block.Blocks;
-
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
+import java.util.zip.ZipException;
 
 public class ChunkStorage {
     private static final int MAGIC = 0x48435246;
@@ -80,12 +79,7 @@ public class ChunkStorage {
             byte[] compressed = new byte[length - 1];
             input.readFully(compressed);
 
-            byte[] raw;
-            try(DataInputStream data = new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(compressed)))) {
-                raw = data.readAllBytes();
-            }
-
-            decodeChunk(raw, chunk);
+            decodeChunk(decompress(compressed), chunk);
         } catch(IOException exception) {
             throw new RuntimeException("Could not load chunk " + chunkX + ", " + chunkZ, exception);
         }
@@ -195,10 +189,26 @@ public class ChunkStorage {
 
     private static byte[] compress(byte[] data) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try(DataOutputStream output = new DataOutputStream(bytes)) {
+        try(DeflaterOutputStream output = new DeflaterOutputStream(bytes)) {
             output.write(data);
         }
         return bytes.toByteArray();
+    }
+
+    private static byte[] decompress(byte[] data) throws IOException {
+        try(DataInputStream input = new DataInputStream(
+                new InflaterInputStream(new ByteArrayInputStream(data)))) {
+            return input.readAllBytes();
+        } catch(ZipException exception) {
+            if(data.length >= 4
+                    && ((data[0] & 0xFF) << 24
+                    | (data[1] & 0xFF) << 16
+                    | (data[2] & 0xFF) << 8
+                    | (data[3] & 0xFF)) == MAGIC) {
+                return data;
+            }
+            throw exception;
+        }
     }
 
     private static int blockId(Block block) {

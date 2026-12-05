@@ -1,27 +1,30 @@
-package net.herecraft.world.level.block;
+package net.herecraft.client.world;
 
-import net.herecraft.world.level.block.state.BlockBehaviour;
-
-public class Block extends BlockBehaviour {
+public class Block {
     private final String id;
+    private final boolean hasCollision;
     private final int topTextureLayer;
     private final int sideTextureLayer;
     private final int bottomTextureLayer;
 
-    public Block(String id, BlockBehaviour.Properties properties) {
-        this(id, properties, 0);
+    public Block(String id, boolean hasCollision, int textureLayer) {
+        this(id, hasCollision, textureLayer, textureLayer, textureLayer);
     }
 
-    public Block(String id, Properties properties, int textureLayer) {
-        this(id, properties, textureLayer, textureLayer, textureLayer);
-    }
-
-    public Block(String id, Properties properties, int topTextureLayer, int sideTextureLayer, int bottomTextureLayer) {
-        super(properties);
+    public Block(String id, boolean hasCollision, int topTextureLayer, int sideTextureLayer, int bottomTextureLayer) {
         this.id = id;
+        this.hasCollision = hasCollision;
         this.topTextureLayer = topTextureLayer;
         this.sideTextureLayer = sideTextureLayer;
         this.bottomTextureLayer = bottomTextureLayer;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public boolean hasCollision() {
+        return hasCollision;
     }
 
     public boolean isGrass() {

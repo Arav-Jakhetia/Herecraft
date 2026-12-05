@@ -1,7 +1,5 @@
 package net.herecraft.client.world;
 
-import net.herecraft.world.level.block.Block;
-import net.herecraft.world.level.block.Blocks;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -121,8 +119,53 @@ public class Chunk {
                         blocks[x][y][z] = Blocks.STONE;
                     }
                 }
+
+                for(int y = 2; y <= surfaceY - 3; y++) {
+                    if(caveNoise(worldX, y, worldZ) > 0.34) {
+                        blocks[x][y][z] = Blocks.AIR;
+                    }
+                }
             }
         }
+    }
+
+    private double caveNoise(int worldX, int worldY, int worldZ) {
+        return valueNoise3D(worldX, worldY, worldZ, 8) * 0.75
+                + valueNoise3D(worldX + 97, worldY + 53, worldZ - 131, 5) * 0.25;
+    }
+
+    private double valueNoise3D(int x, int y, int z, int scale) {
+        int cellX = Math.floorDiv(x, scale);
+        int cellY = Math.floorDiv(y, scale);
+        int cellZ = Math.floorDiv(z, scale);
+
+        double localX = smooth((double)Math.floorMod(x, scale) / scale);
+        double localY = smooth((double)Math.floorMod(y, scale) / scale);
+        double localZ = smooth((double)Math.floorMod(z, scale) / scale);
+
+        double nearBottom = mix(
+                mix(cavePoint(cellX, cellY, cellZ), cavePoint(cellX + 1, cellY, cellZ), localX),
+                mix(cavePoint(cellX, cellY + 1, cellZ), cavePoint(cellX + 1, cellY + 1, cellZ), localX),
+                localY
+        );
+        double farBottom = mix(
+                mix(cavePoint(cellX, cellY, cellZ + 1), cavePoint(cellX + 1, cellY, cellZ + 1), localX),
+                mix(cavePoint(cellX, cellY + 1, cellZ + 1), cavePoint(cellX + 1, cellY + 1, cellZ + 1), localX),
+                localY
+        );
+
+        return mix(nearBottom, farBottom, localZ);
+    }
+
+    private double cavePoint(int x, int y, int z) {
+        long value = x * 341873128712L + y * 132897987541L + z * 42317861L;
+        value = (value ^ (value >> 15)) * 1274126177L;
+        value ^= value >> 16;
+        return ((value & 0x7fffffffL) / (double)0x7fffffffL) * 2.0 - 1.0;
+    }
+
+    private double smooth(double value) {
+        return value * value * (3.0 - 2.0 * value);
     }
 
     private double valueNoise(int worldX, int worldZ, int scale) {
